@@ -1,6 +1,9 @@
 #include <iostream>
 #include <string>
+#include <vector>
 #include "Table.h"
+#include "FileHandler.h"
+#include "Sorter.h"
 using namespace std;
 
 void showMenu() {
@@ -10,7 +13,9 @@ void showMenu() {
     cout << "3. Search by Name\n";
     cout << "4. Update Record\n";
     cout << "5. Delete Record\n";
-    cout << "6. Display All Records\n";
+    cout << "6. Display All Records (sorted by ID)\n";
+    cout << "7. Display Records Sorted by Name\n";
+    cout << "8. Save Table\n";
     cout << "0. Exit\n";
     cout << "==================\n";
     cout << "Enter choice: ";
@@ -18,6 +23,11 @@ void showMenu() {
 
 int main() {
     Table students("Students");
+
+    cout << "Loading data...\n";
+    FileHandler::loadTable(students);
+    cout << "Done.\n";
+
     int choice;
 
     do {
@@ -50,7 +60,6 @@ int main() {
         else if (choice == 3) {
             string name;
             cout << "Enter Name to search: ";
-            cin.ignore();
             getline(cin, name);
             students.searchByName(name);
         }
@@ -77,12 +86,26 @@ int main() {
         else if (choice == 6) {
             students.displayAll();
         }
+        else if (choice == 7) {
+            vector<Record> sorted = students.getRecords();
+            Sorter::sortByName(sorted);
+            cout << "ID | Name | Department\n";
+            cout << "------------------------\n";
+            for (Record& r : sorted) {
+                cout << r.id << " | " << r.name << " | " << r.department << "\n";
+            }
+        }
+        else if (choice == 8) {
+            FileHandler::saveTable(students);
+        }
         else if (choice != 0) {
             cout << "Invalid choice. Try again.\n";
         }
 
     } while (choice != 0);
 
+    cout << "Saving data before exit...\n";
+    FileHandler::saveTable(students);
     cout << "Goodbye!\n";
     return 0;
 }

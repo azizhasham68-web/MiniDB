@@ -53,6 +53,14 @@ public:
         }
         r->name = newName;
         r->department = newDept;
+
+        for (Record& rec : records) {
+            if (rec.id == id) {
+                rec.name = newName;
+                rec.department = newDept;
+                break;
+            }
+        }
         return true;
     }
 
