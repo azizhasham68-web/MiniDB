@@ -2,23 +2,55 @@
 #include <string>
 #include <iostream>
 #include <vector>
+#include <stack>
 #include "BST.h"
 using namespace std;
 
 class Table {
 private:
     string tableName;
+    vector<string> columns;   // columns[0] is the key column
     BST index;
     vector<Record> records;
+    stack<Record> deletedStack;   // remembers deleted records so they can be undone
 
 public:
-    Table(string name) : tableName(name) {}
+    Table(string name, vector<string> cols) : tableName(name), columns(cols) {}
 
     string getName() const { return tableName; }
+    vector<string>& getColumns() { return columns; }
+    vector<Record>& getRecords() { return records; }
+
+    // returns the column number for a name, or -1 if not found
+    int findColumn(const string& colName) {
+        for (int i = 0; i < columns.size(); i++) {
+            if (columns[i] == colName) return i;
+        }
+        return -1;
+    }
+
+    void printHeader() {
+        for (int i = 0; i < columns.size(); i++) {
+            cout << columns[i];
+            if (i + 1 < columns.size()) cout << " | ";
+        }
+        cout << "\n";
+        cout << "------------------------\n";
+    }
+
+    void printRecord(const Record& r) {
+        cout << r.id;
+        for (const string& v : r.values) cout << " | " << v;
+        cout << "\n";
+    }
 
     bool insertRecord(Record r) {
+        if (r.values.size() + 1 != columns.size()) {
+            cout << "Error: Wrong number of values.\n";
+            return false;
+        }
         if (index.search(r.id) != nullptr) {
-            cout << "Error: Record with ID " << r.id << " already exists.\n";
+            cout << "Error: Record with " << columns[0] << " " << r.id << " already exists.\n";
             return false;
         }
         records.push_back(r);
@@ -31,10 +63,12 @@ public:
     }
 
     bool deleteRecord(int id) {
-        if (index.search(id) == nullptr) {
-            cout << "Error: Record with ID " << id << " not found.\n";
+        Record* found = index.search(id);
+        if (found == nullptr) {
+            cout << "Error: Record not found.\n";
             return false;
         }
+        deletedStack.push(*found);   // save a copy before deleting
         index.deleteRecord(id);
         for (int i = 0; i < records.size(); i++) {
             if (records[i].id == id) {
@@ -45,34 +79,48 @@ public:
         return true;
     }
 
-    bool updateRecord(int id, string newName, string newDept) {
-        Record* r = index.search(id);
-        if (r == nullptr) {
-            cout << "Error: Record with ID " << id << " not found.\n";
+    bool undoDelete() {
+        if (deletedStack.empty()) {
+            cout << "Nothing to undo.\n";
             return false;
         }
-        r->name = newName;
-        r->department = newDept;
+        Record r = deletedStack.top();
+        deletedStack.pop();
+        return insertRecord(r);
+    }
 
+    // newValues holds every column except the key
+    bool updateRecord(int id, vector<string> newValues) {
+        Record* r = index.search(id);
+        if (r == nullptr) {
+            cout << "Error: Record not found.\n";
+            return false;
+        }
+        if (newValues.size() + 1 != columns.size()) {
+            cout << "Error: Wrong number of values.\n";
+            return false;
+        }
+        r->values = newValues;
         for (Record& rec : records) {
             if (rec.id == id) {
-                rec.name = newName;
-                rec.department = newDept;
+                rec.values = newValues;
                 break;
             }
         }
         return true;
     }
 
-    void searchByName(string name) {
+    // linear search on any non-key column (colIndex 1 and above)
+    void searchByColumn(int colIndex, const string& value) {
         bool found = false;
         for (Record& r : records) {
-            if (r.name == name) {
-                cout << r.id << " | " << r.name << " | " << r.department << "\n";
+            if (r.values[colIndex - 1] == value) {
+                if (!found) printHeader();
+                printRecord(r);
                 found = true;
             }
         }
-        if (!found) cout << "No record found with name " << name << "\n";
+        if (!found) cout << "No record found with " << columns[colIndex] << " = " << value << "\n";
     }
 
     void displayAll() {
@@ -80,10 +128,9 @@ public:
             cout << "Table is empty.\n";
             return;
         }
-        cout << "ID | Name | Department\n";
-        cout << "------------------------\n";
-        index.displayAll();
+        vector<Record> sorted;
+        index.getAllSorted(sorted);
+        printHeader();
+        for (Record& r : sorted) printRecord(r);
     }
-
-    vector<Record>& getRecords() { return records; }
 };

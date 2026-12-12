@@ -1,0 +1,7 @@
+id	name	subject
+78	hasham	english
+89	aziz	computer
+3	they	us
+2	you	they
+1	me	no
+100	mnmn	cs
