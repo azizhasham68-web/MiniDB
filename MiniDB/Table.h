@@ -2,17 +2,17 @@
 #include <string>
 #include <iostream>
 #include <vector>
-#include <stack>
 #include "BST.h"
+#include "Stack.h"
 using namespace std;
 
 class Table {
 private:
     string tableName;
-    vector<string> columns;   // columns[0] is the key column
-    BST index;
-    vector<Record> records;
-    stack<Record> deletedStack;   // remembers deleted records so they can be undone
+    vector<string> columns;                // columns[0] is the key column
+    BST index;                             // AVL tree, indexes records by key
+    vector<Record> records;                // flat list, used for saving, sorting and scanning
+    LinkedStack<Record> deletedStack;      // our own stack, remembers deleted records for undo
 
 public:
     Table(string name, vector<string> cols) : tableName(name), columns(cols) {}

@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <iostream>
+#include <vector>
 using namespace std;
 
 struct HistoryNode {
@@ -54,5 +55,11 @@ public:
         for (HistoryNode* cur = head; cur != nullptr; cur = cur->next) {
             cout << " " << n++ << ". " << cur->action << "\n";
         }
+    }
+    vector<string> getAll() {
+        vector<string> out;
+        for (HistoryNode* cur = head; cur != nullptr; cur = cur->next)
+            out.push_back(cur->action);
+        return out;
     }
 };

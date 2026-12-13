@@ -1,1 +1,4 @@
 id	student	department
+334	rt	cs
+335	rt t	cs
+336	rt t	cs ai
