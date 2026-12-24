@@ -22,4 +22,5 @@ Open MiniDB.slnx in Visual Studio, make sure the Desktop development with C++ wo
 
 ## Author
 
-Your Name, registration number 2025529
+Muhammad Hasham Aziz
+registration number 2025529
