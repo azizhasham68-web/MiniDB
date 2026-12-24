@@ -1,0 +1,5 @@
+room	student	rent	gender
+65	you	0	male
+67	abc	588	male
+66	abc	588	male
+665	abc	588	male
